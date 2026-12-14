@@ -12,7 +12,7 @@ def stills():
     sheet = Image.new("RGBA", (1920, 1080), BACKDROP)
     pen = Pen(sheet)
     for i, name in enumerate(ICONS):
-        x, y = 240 + i % 7 * 240, 270 + i // 7 * 270
+        x, y = 155 + i % 8 * 230, 190 + i // 8 * 240
         pen.icon(name, x, y - 24, 96, c["text"])
         pen.text(x, y + 68, name, 26, c["dim"], align="center")
     return {"preview": sheet.convert("RGB"),

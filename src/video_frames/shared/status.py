@@ -5,17 +5,18 @@ from .timing import during
 
 # state: (colour name, icon); running has a turning arc instead of an icon
 STATES = {"pending": ("dim", "clock"), "running": ("blue", None),
-          "succeeded": ("green", "check"), "failed": ("red", "cross")}
+          "succeeded": ("green", "check"), "failed": ("red", "cross"),
+          "skipped": ("dim", "minus"), "omitted": ("dim", "minus")}
 
 
-def check(changes, names, what):
+def check(changes, names, what, states=STATES):
     """Validate {name: [(time, state), ...]} and sort each list by time."""
     changes = known(changes, names, what)
     for name, moves in changes.items():
         for _, state in moves:
-            if state not in STATES:
+            if state not in states:
                 raise ValueError(f"{name!r}: unknown state {state!r}. "
-                                 f"Available: {', '.join(STATES)}")
+                                 f"Available: {', '.join(states)}")
     return {name: sorted(moves) for name, moves in changes.items()}
 
 
@@ -29,7 +30,7 @@ def badge(pen, x, y, r, state, t, since, colors, healthy=False):
     """Draw a state. healthy shows running as a green check, as for a pod."""
     color, icon = STATES["succeeded" if healthy and state == "running" else state]
     color, p = colors[color], during(t, since, 0.3)
-    quiet = state == "pending"
+    quiet = color == colors["dim"]
     pen.circle(x, y, r, mix(colors["bg"], color, 0.0 if quiet or not icon else 1.0), p)
     pen.circle(x, y, r, mix(colors["bg"], color, 0.35) if not icon else color, p, line=r * 0.17)
     if icon:

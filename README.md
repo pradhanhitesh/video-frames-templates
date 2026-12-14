@@ -12,12 +12,12 @@ Each asset draws itself for any time `t`, at 1080p or 4K.
 | [**title**](src/video_frames/title/template.py) | Openings, closings and headings | <img src="assets/title/preview.png" width="320" alt="Title with accent line and subtitle"> |
 | [**card**](src/video_frames/card/template.py) | Points and lessons, alone or in a row | <img src="assets/card/preview.png" width="320" alt="Three cards, one highlighted"> |
 | [**diagram**](src/video_frames/diagram/template.py) | Boxes joined by growing dotted lines; workflow states such as running and failed | <img src="assets/diagram/preview.png" width="320" alt="Servers connected to a registry"> |
-| [**steps**](src/video_frames/steps/template.py) | Stages that light up in turn, across or down | <img src="assets/steps/preview.png" width="320" alt="Five pipeline stages"> |
+| [**steps**](src/video_frames/steps/template.py) | Stages that light up in turn, across or down; one can fail | <img src="assets/steps/preview.png" width="320" alt="Five pipeline stages"> |
 | [**terminal**](src/video_frames/terminal/template.py) | Typed commands and their output | <img src="assets/terminal/preview.png" width="320" alt="Terminal window"> |
 | [**code**](src/video_frames/code/template.py) | Code that types itself, with line focus and edits | <img src="assets/code/preview.png" width="320" alt="Editor window with a highlighted change"> |
 | [**table**](src/video_frames/table/template.py) | Query results, dataframes, data being cleaned | <img src="assets/table/preview.png" width="320" alt="Table with a corrected cell and a missing value"> |
 | [**chart**](src/video_frames/chart/template.py) | Bars, lines, scatter plots and meters | <img src="assets/chart/preview.png" width="320" alt="Training and validation loss"> |
-| [**icons**](src/video_frames/shared/icons.py) | 19 icons, for any asset or as transparent PNGs | <img src="assets/icons/preview.png" width="320" alt="All icons with their names"> |
+| [**icons**](src/video_frames/shared/icons.py) | 29 icons, for any asset or as transparent PNGs | <img src="assets/icons/preview.png" width="320" alt="All icons with their names"> |
 
 ### Data collection
 
@@ -32,7 +32,20 @@ Each asset draws itself for any time `t`, at 1080p or 4K.
 | Asset | Use it for | Preview |
 | --- | --- | --- |
 | [**cluster**](src/video_frames/cluster/template.py) | Kubernetes nodes and pods that start, crash and move | <img src="assets/cluster/preview.png" width="320" alt="Three nodes with pods, one failed"> |
-| [**diagram**](src/video_frames/diagram/template.py) with `status` | Argo workflows with branches, failures and retries | <img src="assets/diagram/workflow.png" width="320" alt="Workflow with a failed step"> |
+
+### Argo
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**gitops**](src/video_frames/gitops/template.py) | How Argo CD works: a commit or a manual change, then a sync back to Git | <img src="assets/gitops/preview.png" width="320" alt="Git and cluster panels with Argo CD between them"> |
+| [**argocd**](src/video_frames/argocd/template.py) | One Argo CD app: its resource tree, health and sync status | <img src="assets/argocd/preview.png" width="320" alt="Resource tree of an Argo CD app"> |
+| [**workflow**](src/video_frames/workflow/template.py) | Argo Workflows: a DAG with retries, fan-out, skipped and failed tasks, plus a timeline | <img src="assets/workflow/preview.png" width="320" alt="Workflow DAG above a timeline"> |
+| [**rollout**](src/video_frames/rollout/template.py) | Argo Rollouts: canary with analysis and automatic abort, or blue-green | <img src="assets/rollout/preview.png" width="320" alt="Traffic split between the stable and canary versions"> |
+| [**diagram**](src/video_frames/diagram/template.py) with `send` | Argo Events: events travelling from a source to a trigger | <img src="assets/diagram/events.png" width="320" alt="Events moving through an event bus to a workflow"> |
+
+`workflow` works out its own timing from the order of the tasks. To place a DAG by
+hand and time each step yourself, use `diagram` with `status`. The icons are generic,
+not Argo's logos.
 
 ### Data modelling
 

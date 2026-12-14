@@ -73,6 +73,9 @@ frames terminal             # stills for one
 frames terminal --video     # stills and demo clip
 ```
 
+Video frames are drawn in up to 4 processes at once. `--workers 2` uses fewer, which
+also needs less memory. The file comes out the same either way.
+
 Run it from the repo root. Files go to `assets/<template>/`.
 
 ## Use in a video
@@ -100,6 +103,18 @@ def scene(fr, t, S, T):
 ```
 
 Create templates once, outside the scene function; drawing is then fast.
+
+To write an MP4 the same way, pass `encode` a function that returns the whole frame
+for a time. It draws on several cores, so the frame must depend only on `t`. On macOS
+and Windows, define the function at the top level of a module and call `encode` under
+`if __name__ == "__main__":`.
+
+```python
+from pathlib import Path
+from video_frames.shared.video import encode
+
+encode(Path("video.mp4"), frame, seconds=12)
+```
 
 **Cues** set when things happen: `at` (appears), `highlight`, and others such as
 `change`, `click` or `move`. A cue is a start time in seconds, a `(start, end)`

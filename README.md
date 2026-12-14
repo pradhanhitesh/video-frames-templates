@@ -1,2 +1,142 @@
 # video-frames-templates
-# video-frames-templates
+
+Reusable animated frames for videos rendered in Python with Pillow and FFmpeg.
+Each asset draws itself for any time `t`, at 1080p or 4K.
+
+## Assets
+
+### For any video
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**title**](src/video_frames/title/template.py) | Openings, closings and headings | <img src="assets/title/preview.png" width="320" alt="Title with accent line and subtitle"> |
+| [**card**](src/video_frames/card/template.py) | Points and lessons, alone or in a row | <img src="assets/card/preview.png" width="320" alt="Three cards, one highlighted"> |
+| [**diagram**](src/video_frames/diagram/template.py) | Boxes joined by growing dotted lines; workflow states such as running and failed | <img src="assets/diagram/preview.png" width="320" alt="Servers connected to a registry"> |
+| [**steps**](src/video_frames/steps/template.py) | Stages that light up in turn, across or down | <img src="assets/steps/preview.png" width="320" alt="Five pipeline stages"> |
+| [**terminal**](src/video_frames/terminal/template.py) | Typed commands and their output | <img src="assets/terminal/preview.png" width="320" alt="Terminal window"> |
+| [**code**](src/video_frames/code/template.py) | Code that types itself, with line focus and edits | <img src="assets/code/preview.png" width="320" alt="Editor window with a highlighted change"> |
+| [**table**](src/video_frames/table/template.py) | Query results, dataframes, data being cleaned | <img src="assets/table/preview.png" width="320" alt="Table with a corrected cell and a missing value"> |
+| [**chart**](src/video_frames/chart/template.py) | Bars, lines, scatter plots and meters | <img src="assets/chart/preview.png" width="320" alt="Training and validation loss"> |
+| [**icons**](src/video_frames/shared/icons.py) | 19 icons, for any asset or as transparent PNGs | <img src="assets/icons/preview.png" width="320" alt="All icons with their names"> |
+
+### Data collection
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**browser**](src/video_frames/browser/template.py) | Forms, dashboards and error pages, with typing and clicks | <img src="assets/browser/preview.png" width="320" alt="Sign-in form in a browser"> |
+| [**sequence**](src/video_frames/sequence/template.py) | Logins, sessions, tokens and API calls, step by step | <img src="assets/sequence/preview.png" width="320" alt="Messages between browser, API and databases"> |
+| [**schema**](src/video_frames/schema/template.py) | Database tables, keys and relationships | <img src="assets/schema/preview.png" width="320" alt="Five tables joined by lines"> |
+
+### Data preprocessing
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**cluster**](src/video_frames/cluster/template.py) | Kubernetes nodes and pods that start, crash and move | <img src="assets/cluster/preview.png" width="320" alt="Three nodes with pods, one failed"> |
+| [**diagram**](src/video_frames/diagram/template.py) with `status` | Argo workflows with branches, failures and retries | <img src="assets/diagram/workflow.png" width="320" alt="Workflow with a failed step"> |
+
+### Data modelling
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**network**](src/video_frames/network/template.py) | Neural networks: forward and backward passes | <img src="assets/network/preview.png" width="320" alt="Signal moving through a neural network"> |
+| [**matrix**](src/video_frames/matrix/template.py) | Confusion matrix, correlation, attention, convolution | <img src="assets/matrix/preview.png" width="320" alt="Confusion matrix with one cell highlighted"> |
+
+Each folder in `assets/` has a `demo.mp4`, and some have more stills. The names and
+numbers in the demos are made up.
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+```
+
+## Render
+
+```bash
+frames                      # stills for every asset
+frames terminal             # stills for one
+frames terminal --video     # stills and demo clip
+```
+
+Run it from the repo root. Files go to `assets/<template>/`.
+
+## Use in a video
+
+Run `pip install -e <path to this repo>` in your video project, then draw the
+template inside a scene. `S` is the speech length in seconds:
+
+```python
+from video_frames.diagram import Diagram, Link, Node
+from video_frames.title import Title
+
+HEADING = Title("Nodes trust the registry", box=(120, 60, 1680, 120), title_size=64, line=False)
+MAP = Diagram(
+    nodes=[Node("worker", "worker-1", "10.20.0.11", icon="server", pos=(0, 0)),
+           Node("registry", "Registry", icon="lock", pos=(1, 0))],
+    links=[Link("worker", "registry", "TLS", icon="lock", color="green")],
+    box=(300, 300, 1320, 500),
+)
+
+def scene(fr, t, S, T):
+    HEADING.draw(fr.img, t, at=0.0)
+    MAP.draw(fr.img, t,
+             at={"registry": 0.3 * S, "worker>registry": 0.5 * S},
+             highlight={"registry": 0.8 * S})
+```
+
+Create templates once, outside the scene function; drawing is then fast.
+
+**Cues** set when things happen: `at` (appears), `highlight`, and others such as
+`change`, `click` or `move`. A cue is a start time in seconds, a `(start, end)`
+pair, or `None`. The example at the top of each `template.py` shows its cues.
+
+**Options** shared by all: `theme` (`paper`, `mocha`, `tokyonight`), `box`, and
+`scale` (2 for 4K).
+
+**Errors** name the problem and what to change: text that doesn't fit, boxes that
+overlap or run off the frame, lines that cross a box, or a cue for something that
+isn't there. Layout problems show up when the asset is created, before any frame
+is rendered.
+
+For a video editor, use the files with a transparent background: the icons in
+`assets/icons/`, and the empty terminal window in `assets/terminal/`.
+
+## Project structure
+
+```
+src/video_frames/
+  terminal/          one folder per asset, all built the same way
+    template.py        the asset itself
+    demo.py            sample content that `frames` renders
+  card/  chart/  code/  diagram/  ...
+  shared/            code used by every asset
+    pen.py             shapes, text and icons drawn on a frame
+    draw.py            fonts, text wrapping, boxes
+    themes.py          colours
+    timing.py          cues and easing
+    icons.py           the icons
+    window.py          window frame for terminal, code and browser
+    status.py          pending, running, succeeded, failed
+    layout.py          placing boxes, checking names
+    video.py           FFmpeg encoding
+    fonts/
+  cli.py             the `frames` command
+assets/
+  terminal/          rendered output, same name as the asset
+```
+
+## Add an asset
+
+1. Create `src/video_frames/<name>/` with an `__init__.py` that exports the
+   template's classes.
+2. Write `template.py`. Give the class a `draw(img, t, ..., alpha=1.0)` method
+   that draws onto an RGBA frame and depends only on its arguments. Use `Pen` from
+   `shared/pen.py`: it takes 1080p pixels and handles 4K and smooth edges.
+3. Write `demo.py` with `stills()`, `frame(t)` and `SECONDS`. Copy
+   [the steps demo](src/video_frames/steps/demo.py) as a start.
+4. Run `frames <name> --video` and add a row to the table at the top.
+
+The command finds new folders by itself. Move code into `shared/` once a second
+template needs it.

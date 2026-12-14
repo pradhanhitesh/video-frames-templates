@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-frames-templates"
+version = "0.1.0"
+description = "Reusable animated frames for videos rendered with Pillow and FFmpeg"
+requires-python = ">=3.10"
+dependencies = ["pillow", "imageio-ffmpeg", "pygments"]
+
+[project.scripts]
+frames = "video_frames.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"video_frames.shared" = ["fonts/*"]

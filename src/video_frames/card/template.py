@@ -29,13 +29,15 @@ class Card:
     box:    (x, y, width) to fit the height to the text, or (x, y, width, height).
     accent: colour of the icon and the highlight, a name from the theme.
     valign: "top" or "middle", when the box is taller than the text.
+    pad_y:  space above and below the text.
     """
 
     def __init__(self, title, body="", icon=None, box=(120, 120, 520), accent="blue",
-                 theme="paper", title_size=32, body_size=26, valign="top",
+                 theme="paper", title_size=32, body_size=26, valign="top", pad_y=PAD,
                  size=(1920, 1080), scale=1):
         self.title, self.icon, self.scale = title, icon, scale
         self.title_size, self.body_size, self.valign = title_size, body_size, valign
+        self.pad_y = pad_y
         self.colors = load(theme)
         self.accent = self.colors[accent]
         self.text_x = PAD + (ICON + ICON_GAP if icon else 0)
@@ -47,7 +49,7 @@ class Card:
                        + len(self.body_lines) * self.body_lh
                        + (BODY_GAP if self.title_lines and self.body_lines else 0))
         self.content_h = max(self.text_h, ICON if icon else 0)
-        fit = self.content_h + 2 * PAD
+        fit = self.content_h + 2 * pad_y
         height = box[3] if len(box) == 4 else fit
         if height < fit:
             raise ValueError(f"card {title!r} needs a height of {fit}px, got {height}px")
@@ -74,7 +76,7 @@ class Card:
         img, m = panel(w, h, RADIUS, fill, self.accent if lit else c["border"],
                        line=4 if lit else 2, scale=s)
         d = ImageDraw(img)
-        top = m + (PAD if self.valign == "top" else (h - self.content_h) / 2)
+        top = m + (self.pad_y if self.valign == "top" else (h - self.content_h) / 2)
         if self.icon:
             # Centred beside short text, level with the title beside long text.
             block = self.content_h if self.text_h <= 2 * ICON else self.title_lh

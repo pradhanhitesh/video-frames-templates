@@ -50,15 +50,53 @@ STATUS = {
     "join": _run((7.0, "running"), (8.0, "succeeded")),
     "train": _run((8.2, "running"), (9.8, "succeeded")),
 }
+# Argo Events: what happens outside starts a workflow.
+EVENTS = Diagram(
+    nodes=[
+        Node("push", "Git push", "webhook", icon="git", pos=(0, 0)),
+        Node("upload", "New file", "bucket", icon="bucket", pos=(0, 1)),
+        Node("cron", "Every night", "calendar", icon="calendar", pos=(0, 2)),
+        Node("source", "EventSource", "listens", icon="bolt", pos=(1, 1)),
+        Node("bus", "EventBus", "delivers", icon="queue", pos=(2, 1)),
+        Node("sensor", "Sensor", "decides", icon="gear", pos=(3, 1)),
+        Node("run", "Workflow", "starts", icon="model", pos=(3, 2), accent="green"),
+    ],
+    links=[Link("push", "source"), Link("upload", "source"), Link("cron", "source"),
+           Link("source", "bus"), Link("bus", "sensor"), Link("sensor", "run")],
+    box=(100, 210, 1720, 660),
+)
+
+
+def _chain(begin, *names):
+    """Send times for one event that passes through several links."""
+    sends = {}
+    for a, b in zip(names, names[1:]):
+        sends[f"{a}>{b}"] = begin
+        begin += EVENTS.travel(f"{a}>{b}") + 0.15
+    return sends, begin
+
+
+TRIPS = [_chain(when, who, "source", "bus", "sensor", "run")
+         for when, who in ((2.6, "upload"), (4.0, "push"), (5.4, "cron"))]
+SEND = {}
+for trip, _ in TRIPS:
+    for link, when in trip.items():
+        SEND.setdefault(link, []).append(when)
+RUNS = [(arrive, arrive + 0.8) for _, arrive in TRIPS]
 AT = {"ingress": 0.9, "registry": 1.1, "hub": 3.6}
 FIRST = 7.5
-SECONDS = FIRST + 11.5
+SECOND = 11.5
+SECONDS = FIRST + SECOND + 10.0
 
 
 def frame(t):
     img = Image.new("RGBA", SIZE, BACKDROP)
+    if t >= FIRST + SECOND:
+        EVENTS.draw(img, t - FIRST - SECOND, send=SEND, highlight={"run": RUNS})
+        return img
     if t >= FIRST:
-        FLOW.draw(img, t - FIRST, status=STATUS)
+        t -= FIRST
+        FLOW.draw(img, t, status=STATUS, alpha=1 - during(t, SECOND - 0.5))
         return img
     MAP.draw(img, t, alpha=1 - during(t, 7.0), at=AT, highlight={"registry": (3.0, 6.8)},
              dim={"hub": 5.6, "worker-3>hub": 5.6})
@@ -67,4 +105,5 @@ def frame(t):
 
 def stills():
     return {"preview": frame(5.4).convert("RGB"),
-            "workflow": frame(FIRST + 5.0).convert("RGB")}
+            "workflow": frame(FIRST + 5.0).convert("RGB"),
+            "events": frame(FIRST + SECOND + SEND["source>bus"][1] + 0.2).convert("RGB")}

@@ -162,11 +162,77 @@ def _model(d, k, w, stroke):
         _ring(d, k, w, x, y, r - w / 2 + 0.4)
 
 
+def _git(d, k, w, stroke):
+    stroke((6, 8), (6, 16))
+    stroke((18, 11), (17.3, 13), (15.4, 13.9), (8.4, 14.3), (6, 15.6))
+    for x, y in ((6, 5.2), (6, 18.8), (18, 8.2)):
+        _ring(d, k, w, x, y, 2.7)
+
+
+def _sync(d, k, w, stroke):
+    _ring(d, k, w, 12, 12, 8.2, None, 195, 338)
+    _ring(d, k, w, 12, 12, 8.2, None, 15, 158)
+    stroke((20.4, 3.6), (20.4, 9.2), (14.8, 9.2))
+    stroke((3.6, 20.4), (3.6, 14.8), (9.2, 14.8))
+
+
+def _heart(d, k, w, stroke):
+    points = []
+    for i in range(48):
+        a = i * pi / 24
+        points.append((12 + 0.6 * 16 * sin(a) ** 3, 11.2 - 0.6 * (
+            13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a))))
+    stroke(*points, closed=True)
+
+
+def _broken(d, k, w, stroke):
+    _heart(d, k, w, stroke)
+    stroke((12, 8), (9.6, 11.2), (13.6, 13.4), (11.8, 17))
+
+
+def _pause(d, k, w, stroke):
+    stroke((8, 6), (8, 18))
+    stroke((16, 6), (16, 18))
+
+
+def _calendar(d, k, w, stroke):
+    _box(d, k, w, 2.5, 4.5, 21.5, 21.5)
+    stroke((3.5, 10), (20.5, 10))
+    for x in (8, 16):
+        stroke((x, 2.4), (x, 6))
+    for x in (8, 12, 16):
+        stroke((x, 14), (x, 14))
+    stroke((8, 17.8), (8, 17.8))
+
+
+def _bolt(d, k, w, stroke):
+    stroke((13.2, 2.2), (4.2, 13.8), (11.4, 13.8), (10.6, 21.8), (19.8, 10), (12.6, 10),
+           closed=True)
+
+
+def _chart(d, k, w, stroke):
+    stroke((3, 3), (3, 21), (21.5, 21))
+    for x, y in ((8, 14), (13, 9.5), (18, 5.5)):
+        stroke((x, 16.8), (x, y))
+
+
+def _minus(d, k, w, stroke):
+    stroke((5.5, 12), (18.5, 12))
+
+
+def _up(d, k, w, stroke):
+    stroke((12, 19.2), (12, 5))
+    stroke((5.8, 11), (12, 4.8), (18.2, 11))
+
+
+BOLD = ("check", "cross", "pause", "minus", "up")
 ICONS = {
     "user": _user, "browser": _browser, "phone": _phone, "server": _server,
     "database": _database, "cloud": _cloud, "bucket": _bucket, "queue": _queue,
     "file": _file, "container": _container, "hexagon": _hexagon, "gear": _gear,
     "gpu": _gpu, "model": _model, "key": _key, "lock": _lock, "clock": _clock,
+    "git": _git, "sync": _sync, "bolt": _bolt, "calendar": _calendar, "chart": _chart,
+    "heart": _heart, "heart-broken": _broken, "pause": _pause, "up": _up, "minus": _minus,
     "check": _check, "cross": _cross,
 }
 
@@ -178,6 +244,6 @@ def icon(name, px):
         raise ValueError(f"unknown icon {name!r}. Available: {', '.join(ICONS)}")
     big = Image.new("L", (px * 4, px * 4), 0)
     d, k = ImageDraw(big), px * 4 / 24
-    width = 2.8 if name in ("check", "cross") else 2.0
+    width = 2.8 if name in BOLD else 2.0
     ICONS[name](d, k, width, _pen(d, k, width))
     return big.resize((px, px), Image.LANCZOS)

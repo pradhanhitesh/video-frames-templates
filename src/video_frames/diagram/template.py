@@ -17,6 +17,10 @@ Boxes can carry a state, for workflows such as Argo:
     MAP.draw(fr.img, t, status={"worker": [(0, "pending"), (1, "running"), (3, "failed"),
                                            (4, "running"), (6, "succeeded")]})
 
+Events can travel along a line; travel() says how long one takes:
+
+    MAP.draw(fr.img, t, send={"worker>registry": [2.0, 2.4, 2.8]})
+
 pos is (column, row) on a grid that fills the box; fractions such as 0.5 work.
 Links follow their boxes. A layout that overlaps raises an error when the
 Diagram is created, before any frame is rendered.
@@ -32,7 +36,7 @@ from ..card import Card
 from ..shared.draw import ImageDraw, Sprite, panel, sans, text_width, tinted
 from ..shared.icons import icon as icon_mask
 from ..shared.layout import known, overlap
-from ..shared.pen import Pen
+from ..shared.pen import Pen, length, partial
 from ..shared.status import STATES, badge, check, state_at
 from ..shared.themes import load, mix
 from ..shared.timing import clamp, during, rise
@@ -42,6 +46,7 @@ GAP = 8                     # between a line and the box it touches
 ARROW = 18                  # arrowhead length
 MIN_LINK = 60               # shortest readable line
 SPEED = 900                 # pixels a line grows per second
+EVENT_SPEED = 520           # pixels an event travels per second
 STAGGER = 0.15              # between boxes that have no cue of their own
 LABEL_SIZE, LABEL_H = 24, 48
 PORT = 34                   # offset between lines of different colours on one side
@@ -85,10 +90,11 @@ class Diagram:
     """
     box:        (x, y, width, height) that the grid of boxes fills.
     node_width: width of every box; default fits the longest text.
+    node_pad:   space above and below the text in a box.
     """
 
     def __init__(self, nodes, links=(), box=(120, 120, 1680, 840), node_width=None,
-                 theme="paper", size=(1920, 1080), scale=1):
+                 theme="paper", size=(1920, 1080), scale=1, node_pad=30):
         self.scale, self.links, self.colors = scale, list(links), load(theme)
         self.names = [n.name for n in nodes]
         if len(set(self.names)) < len(nodes):
@@ -110,7 +116,8 @@ class Diagram:
                 cy = y + height / 2 + n.pos[1] * (h - height) / rows
             spot = (round(cx - width / 2), round(cy - (height or 0) / 2), width)
             return Card(n.title, n.body, n.icon, box=spot + ((height,) if height else ()),
-                        accent=n.accent, theme=theme, valign="middle", size=size, scale=scale)
+                        accent=n.accent, theme=theme, valign="middle", pad_y=node_pad,
+                        size=size, scale=scale)
 
         height = max(make(n).box[3] for n in nodes)
         self.cards = {n.name: make(n, height) for n in nodes}
@@ -258,8 +265,8 @@ class Diagram:
                                round(max(q[1] for q in path) - y + m) * s), 0)
         # The last stretch stops where the arrowhead begins.
         (x0, y0), (x1, y1) = path[-2:]
-        length = hypot(x1 - x0, y1 - y0)
-        ux, uy = (x1 - x0) / length, (y1 - y0) / length
+        span = hypot(x1 - x0, y1 - y0)
+        ux, uy = (x1 - x0) / span, (y1 - y0) / span
         pts = [path[0]]
         for a, b in zip(path, path[1:]):
             pts += [*self._split(a, b), b]
@@ -302,10 +309,15 @@ class Diagram:
             out[ln.key] = at.get(ln.key, follow)
         return out
 
+    def travel(self, key):
+        """Seconds an event needs for a link such as "worker>registry"."""
+        return length(self.paths[key]) / EVENT_SPEED
+
     def _known(self, cues):
         return known(cues, [*self.names, *self.paths], "node or link")
 
-    def draw(self, img, t, at=None, highlight=None, dim=None, status=None, alpha=1.0):
+    def draw(self, img, t, at=None, highlight=None, dim=None, status=None, send=None,
+             alpha=1.0):
         """Draw the diagram at time t onto an RGBA frame, in place.
 
         at, highlight and dim map a node name, or "a>b" for a link, to a cue:
@@ -313,10 +325,12 @@ class Diagram:
         appear in order and each line grows once both of its boxes are in.
 
         status maps a node to [(time, state), ...]; the states are pending,
-        running, succeeded and failed.
+        running, succeeded, failed, skipped and omitted.
+        send maps a link to the times at which an event leaves.
         """
         highlight, dim, c = self._known(highlight), self._known(dim), self.colors
         status = check(status, self.names, "node")
+        send = known(send, self.paths, "link")
         cues = self.cues(at)
         # Highlighted lines go on top of the ones they merge with.
         for ln in sorted(self.links, key=lambda n: during(t, highlight.get(n.key))
@@ -326,8 +340,7 @@ class Diagram:
                 continue
             begin, leave = cue if isinstance(cue, tuple) else (cue, None)
             path = self.paths[ln.key]
-            length = sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(path, path[1:]))
-            seconds = max(0.5, length / SPEED)
+            seconds = max(0.5, length(path) / SPEED)
             p = clamp((t - begin) / seconds)
             shown = alpha * (1 - during(t, leave)) * (1 - (1 - DIMMED) * during(t, dim.get(ln.key)))
             if p <= 0 or shown <= 0:
@@ -336,6 +349,14 @@ class Diagram:
             color = mix(base, c["blue"], during(t, highlight.get(ln.key)))
             mask, x, y = self._line(ln.key, p)
             Sprite(tinted(mask, color), x, y, self.scale).paste(img, shown)
+            pen = Pen(img, self.scale, shown)
+            for leaves in send.get(ln.key, ()):
+                q = (t - leaves) / self.travel(ln.key)
+                if 0 <= q <= 1:
+                    ex, ey = partial(path, q)[-1]
+                    glow = c[ln.color] if ln.color else c["blue"]
+                    pen.circle(ex, ey, 19, glow, 0.22)
+                    pen.circle(ex, ey, 11, glow)
             if ln.key in self._labels:
                 self._labels[ln.key][1].paste(img, shown * during(t, begin + seconds, 0.3))
         for name, card in self.cards.items():

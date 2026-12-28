@@ -21,6 +21,20 @@ Each asset draws itself for any time `t`, at 1080p or 4K.
 | [**chat**](src/video_frames/chat/template.py) | Questions to an AI assistant that type themselves, and answers that stream in; the input strip alone | <img src="assets/chat/preview.png" width="320" alt="Chat with two questions and two answers"> |
 | [**icons**](src/video_frames/shared/icons.py) | 29 icons, for any asset or as transparent PNGs | <img src="assets/icons/preview.png" width="320" alt="All icons with their names"> |
 
+### The cutting mat
+
+A complete look for a series: everything is a piece of paper on a green cutting mat, and what
+belongs together is tied with red string. It has its own chats, tables, networks, intro, outro
+and thumbnails. See [Use the cutting mat](#use-the-cutting-mat).
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**cuttingmat**](src/video_frames/cuttingmat/stage.py) | Paper that drops, slides and gets swept off, with string, tags and pins | <img src="assets/cuttingmat/preview.png" width="320" alt="Paper houses on a cutting mat with a red string through them"> |
+| [pieces](src/video_frames/cuttingmat/pieces.py) and [props](assets/cuttingmat/props.png) | Headlines, cards, tags, badges, photos, houses, and small things such as a telephone | <img src="assets/cuttingmat/pieces.png" width="320" alt="Every kind of paper piece"> |
+| [layouts](src/video_frames/cuttingmat/layouts.py) | Chats, code, flows, loops, tables, charts, networks, attention, a context window | <img src="assets/cuttingmat/attention.png" width="320" alt="Strings from the word bank to river and muddy"> |
+| [intro and outro](src/video_frames/cuttingmat/bookends.py) | Openings and end screens with the row of episodes | <img src="assets/cuttingmat/intro.png" width="320" alt="Episode title made of paper strips"> |
+| [thumbnail](src/video_frames/cuttingmat/thumbnail.py) | Up to three lines of large words beside a picture | <img src="assets/cuttingmat/thumbnail.png" width="320" alt="What is this? beside a paper house"> |
+
 ### Around the video
 
 | Asset | Use it for | Preview |
@@ -74,6 +88,9 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 ```
+
+The cutting mat is drawn with Skia. On Linux it also needs two system libraries:
+`sudo apt install libegl1 libgl1`.
 
 ## Render
 
@@ -167,6 +184,37 @@ is rendered.
 For a video editor, use the files with a transparent background: the icons in
 `assets/icons/`, and the empty terminal window in `assets/terminal/`.
 
+## Use the cutting mat
+
+A scene is a function that puts pieces on a stage. Give each piece its middle, a tilt in
+degrees, and the times at which it lands and gets swept off:
+
+```python
+from functools import partial
+from pathlib import Path
+
+from video_frames.cuttingmat import still
+from video_frames.cuttingmat.pieces import RED, WHITE, headline, house, tag
+from video_frames.shared.video import encode
+
+def scene(S):
+    S.put(house(), 700, 800, -3, at=0.2, scale=2.4)
+    S.put(headline("WHAT WILL IT SELL FOR?", 66, RED, WHITE), 1350, 330, -2, at=1.0, gone=5)
+    S.put(tag("170,000", 52), 1350, 560, 5, at=2.0, wiggle=3.0)
+    S.string([(900, 600), (1180, 560)], at=2.4)
+
+still(scene, 4).save("frame.png")                              # scale=2 for 4K
+encode(Path("video.mp4"), partial(still, scene), seconds=6)
+```
+
+Rules of the look: nothing fades, paper drops, slides and is swept off. Paper moves 12 times a
+second, as in stop motion, while string moves smoothly. Yellow marks what we are asking about.
+Vellum paper laid on top (`vellum`) puts something in the background. Keep text at 30 or larger, so
+it can be read on a phone. `still(..., caption="...")` adds the spoken words at the bottom;
+keep pieces above y=985 then.
+
+`frames cuttingmat` renders every piece, prop, icon and layout with its name.
+
 ## Project structure
 
 ```
@@ -175,6 +223,7 @@ src/video_frames/
     template.py        the asset itself
     demo.py            sample content that `frames` renders
   card/  chart/  code/  diagram/  ...
+  cuttingmat/        the paper look, with its own drawing code and fonts
   shared/            code used by every asset
     pen.py             shapes, text and icons drawn on a frame
     draw.py            fonts, text wrapping, boxes

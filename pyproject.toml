@@ -7,7 +7,7 @@ name = "video-frames-templates"
 version = "0.1.0"
 description = "Reusable animated frames for videos rendered with Pillow and FFmpeg"
 requires-python = ">=3.10"
-dependencies = ["pillow", "imageio-ffmpeg", "pygments"]
+dependencies = ["pillow", "imageio-ffmpeg", "pygments", "skia-python>=138"]
 
 [project.scripts]
 frames = "video_frames.cli:main"
@@ -18,3 +18,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "video_frames.shared" = ["fonts/*"]
+"video_frames.cuttingmat" = ["fonts/*"]

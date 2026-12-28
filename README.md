@@ -9,7 +9,7 @@ Each asset draws itself for any time `t`, at 1080p or 4K.
 
 | Asset | Use it for | Preview |
 | --- | --- | --- |
-| [**title**](src/video_frames/title/template.py) | Openings, closings and headings | <img src="assets/title/preview.png" width="320" alt="Title with accent line and subtitle"> |
+| [**title**](src/video_frames/title/template.py) | Headings and plain text cards | <img src="assets/title/preview.png" width="320" alt="Title with accent line and subtitle"> |
 | [**card**](src/video_frames/card/template.py) | Points and lessons, alone or in a row | <img src="assets/card/preview.png" width="320" alt="Three cards, one highlighted"> |
 | [**diagram**](src/video_frames/diagram/template.py) | Boxes joined by growing dotted lines; workflow states such as running and failed | <img src="assets/diagram/preview.png" width="320" alt="Servers connected to a registry"> |
 | [**steps**](src/video_frames/steps/template.py) | Stages that light up in turn, across or down; one can fail | <img src="assets/steps/preview.png" width="320" alt="Five pipeline stages"> |
@@ -20,6 +20,14 @@ Each asset draws itself for any time `t`, at 1080p or 4K.
 | [**nested**](src/video_frames/nested/template.py) | Boxes inside boxes, with a camera that zooms in and out | <img src="assets/nested/preview.png" width="320" alt="Five boxes inside each other, from AI to agents"> |
 | [**chat**](src/video_frames/chat/template.py) | Questions to an AI assistant that type themselves, and answers that stream in; the input strip alone | <img src="assets/chat/preview.png" width="320" alt="Chat with two questions and two answers"> |
 | [**icons**](src/video_frames/shared/icons.py) | 29 icons, for any asset or as transparent PNGs | <img src="assets/icons/preview.png" width="320" alt="All icons with their names"> |
+
+### Around the video
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**intro**](src/video_frames/intro/template.py) | Series openings: a question mark in a dotted box turns into the episode's topic | <img src="assets/intro/preview.png" width="320" alt="Episode title beside an icon, above a row of episodes"> |
+| [**outro**](src/video_frames/outro/template.py) | Closings with free slots for YouTube's end screen | <img src="assets/outro/preview.png" width="320" alt="Two video slots and a subscribe slot under a heading"> |
+| [**thumbnail**](src/video_frames/thumbnail/template.py) | YouTube thumbnails from a few words and one of seven kinds of picture | <img src="assets/thumbnail/preview.png" width="320" alt="The words What is this? beside a box labelled ML"> |
 
 ### Data collection
 
@@ -56,7 +64,7 @@ not Argo's logos.
 | [**network**](src/video_frames/network/template.py) | Neural networks: forward and backward passes | <img src="assets/network/preview.png" width="320" alt="Signal moving through a neural network"> |
 | [**matrix**](src/video_frames/matrix/template.py) | Confusion matrix, correlation, attention, convolution | <img src="assets/matrix/preview.png" width="320" alt="Confusion matrix with one cell highlighted"> |
 
-Each folder in `assets/` has a `demo.mp4`, and some have more stills. The names and
+Most folders in `assets/` have a `demo.mp4`, and some have more stills. The names and
 numbers in the demos are made up.
 
 ## Setup
@@ -79,6 +87,31 @@ Video frames are drawn in up to 4 processes at once. `--workers 2` uses fewer, w
 also needs less memory. The file comes out the same either way.
 
 Run it from the repo root. Files go to `assets/<template>/`.
+
+## Make thumbnails
+
+List them in a JSON file:
+
+```json
+[
+  {"name": "EP01", "text": "What *is* this?", "badge": "Episode 1",
+   "art": {"kind": "flow", "label": "ML"}},
+  {"name": "EP03", "text": "It only *guesses?*", "badge": "Episode 3", "accent": "yellow",
+   "art": {"kind": "prompt", "text": "on the muddy"}}
+]
+```
+
+```bash
+thumbnail episodes.json             # thumbnails/EP01.png, thumbnails/EP03.png
+thumbnail episodes.json --only EP03
+thumbnail episodes.json --jpg
+```
+
+Files are 3840x2160, the size YouTube recommends. Words between asterisks get the accent
+colour, and the text is as large as it fits. The kinds of picture are `flow`, `pixels`,
+`prompt`, `room`, `loop`, `symbol` (an icon) and `picture` (an image file); their options
+are in [art.py](src/video_frames/thumbnail/art.py). `frames thumbnail` also draws the
+examples at the small sizes at which viewers see them.
 
 ## Use in a video
 
@@ -148,6 +181,8 @@ src/video_frames/
     themes.py          colours
     timing.py          cues and easing
     icons.py           the icons
+    dotted.py          dotted outlines and lines
+    trail.py           row of episodes in intro and outro
     window.py          window frame for terminal, code and browser
     status.py          pending, running, succeeded, failed
     layout.py          placing boxes, checking names
@@ -169,5 +204,6 @@ assets/
    [the steps demo](src/video_frames/steps/demo.py) as a start.
 4. Run `frames <name> --video` and add a row to the table at the top.
 
-The command finds new folders by itself. Move code into `shared/` once a second
+A template that doesn't move, such as `thumbnail`, needs only `stills()`. The command finds
+new folders by itself. Move code into `shared/` once a second
 template needs it.

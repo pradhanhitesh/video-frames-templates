@@ -11,6 +11,7 @@ dependencies = ["pillow", "imageio-ffmpeg", "pygments"]
 
 [project.scripts]
 frames = "video_frames.cli:main"
+thumbnail = "video_frames.thumbnail.template:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

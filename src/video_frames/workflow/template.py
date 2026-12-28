@@ -234,7 +234,7 @@ class Workflow:
                 pen.text(x0, cy, run[0][1].capitalize(), 20, c["dim"],
                          alpha=during(t, run[0][0], 0.3))
                 continue
-            pen.rect(x0, cy - 1, x1 - x0, 2, mix(c["bg"], c["border"], 0.5))
+            pen.rect(x0, cy - 1, x1 - x0, 2, mix(c["bg"], c["rule"], 0.5))
             for (a, _), (b, result) in zip(run[::2], run[1::2]):
                 if t < a:
                     break

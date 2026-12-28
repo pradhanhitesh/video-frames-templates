@@ -175,12 +175,12 @@ class GitOps:
             if differs and key in differs:
                 back = mix(c["bg"], c["yellow"], 0.2)
             pen.rect(x + 2, ry, w - 4, ROW, back)
-            pen.rect(x + 2, ry, w - 4, 1.5, mix(c["bg"], c["border"], 0.7))
+            pen.rect(x + 2, ry, w - 4, 1.5, mix(c["bg"], c["rule"], 0.7))
             pen.text(x + 28, ry + ROW / 2, key, 26, c["dim"], "mono")
             pen.text(x + w - 28, ry + ROW / 2, str(value), 26, c["text"], "mono-bold", "right",
                      ease((t - changed) / 0.3) if changed is not None else 1.0)
         ly = y + SIDE_HEAD + ROW * len(state)
-        pen.rect(x + 2, ly, w - 4, 1.5, mix(c["bg"], c["border"], 0.7))
+        pen.rect(x + 2, ly, w - 4, 1.5, mix(c["bg"], c["rule"], 0.7))
         pen.text(x + 28, ly + 36, log_title, 22, c["dim"], "semibold")
         past = [entry for entry in log if entry[0] <= t][-SHOWN:]
         if not past:

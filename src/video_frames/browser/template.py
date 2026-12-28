@@ -236,7 +236,7 @@ class Browser:
                         lit = 1.0 if 0 <= t - click[left] < 0.4 else 0.0
                         pen.rect(x + 4, ry, w - 8, 56, mix(c["bg"], c["blue"], 0.14), 8, lit)
                     if i:
-                        pen.rect(x + 2, ry, w - 4, 1.5, mix(c["bg"], c["border"], 0.7))
+                        pen.rect(x + 2, ry, w - 4, 1.5, mix(c["bg"], c["rule"], 0.7))
                     pen.text(x + 26, ry + 28, left, 24, c["text"])
                     pen.text(x + w - 26, ry + 28, str(right), 24, c["dim"], align="right")
 

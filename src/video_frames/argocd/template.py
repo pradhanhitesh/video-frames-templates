@@ -206,7 +206,7 @@ class App:
         bx = x + w - bw * len(blocks) - 10
         for i, (label, value) in enumerate(blocks):
             left = bx + i * bw
-            pen.rect(left - 26, y + 22, 2, HEAD - 44, mix(c["bg"], c["border"], 0.8))
+            pen.rect(left - 26, y + 22, 2, HEAD - 44, mix(c["bg"], c["rule"], 0.8))
             pen.text(left, y + 40, label, 20, c["dim"])
             if label == "App health":
                 _health(pen, left + 14, y + 82, 30, value, t, c)

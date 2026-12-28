@@ -220,7 +220,7 @@ class Rollout:
         size = min(84, (w - 56) / self.replicas)
         for i in range(self.replicas):
             cx, cy = x + 28 + size * (i + 0.5), y + 160
-            pen.rect(cx - size / 2 + 6, cy - 34, size - 12, 68, mix(c["bg"], c["border"], 0.45),
+            pen.rect(cx - size / 2 + 6, cy - 34, size - 12, 68, mix(c["bg"], c["rule"], 0.45),
                      10, line=2)
             on = clamp(pods - i)
             if on > 0:
@@ -248,7 +248,7 @@ class Rollout:
             p = during(t, when, 0.3)
             left = right - 140 * (len(s.values) - k)
             tone = c["green"] if s.good(value) else c["red"]
-            pen.rect(left + 8, y + 22, 128, CHECKS - 44, mix(c["bg"], c["border"], 0.5), 24,
+            pen.rect(left + 8, y + 22, 128, CHECKS - 44, mix(c["bg"], c["rule"], 0.5), 24,
                      1 - p, line=2)
             pen.rect(left + 8, y + 22, 128, CHECKS - 44, mix(c["bg"], tone, 0.14), 24, p)
             pen.icon("check" if s.good(value) else "cross", left + 32, y + CHECKS / 2, 24, tone, p)

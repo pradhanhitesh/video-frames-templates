@@ -107,7 +107,8 @@ class _Plot:
         for v, label in zip(self.y_ticks, self.y_labels):
             gy = self._y(v)
             axis = v == self.y_ticks[0]
-            pen.line([(x0, gy), (x1, gy)], 2, mix(c["bg"], c["border"], 1.0 if axis else 0.55))
+            pen.line([(x0, gy), (x1, gy)], 2,
+                     c["border"] if axis else mix(c["bg"], c["rule"], 0.55))
             pen.text(x0 - 18, gy, label, LABEL, c["dim"], align="right")
         if self.x_title:
             pen.text((x0 + x1) / 2, y1 + 78, self.x_title, LABEL, c["dim"], align="center")

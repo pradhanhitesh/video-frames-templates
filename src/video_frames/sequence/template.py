@@ -109,7 +109,7 @@ class Sequence:
         for a in self.actors:
             ax = self.x[a.name]
             pen.line([(ax, y + PAD + HEAD), (ax, self.bottom)], 2.5,
-                     mix(c["bg"], c["border"], 0.9), dash=(8, 10))
+                     mix(c["bg"], c["rule"], 0.9), dash=(8, 10))
             pen.rect(ax - self.head_w / 2, y + PAD, self.head_w, HEAD, c["bar"], 14)
             pen.rect(ax - self.head_w / 2, y + PAD, self.head_w, HEAD, c["border"], 14, line=2)
             tw = text_width(a.title, TITLE, "semibold")

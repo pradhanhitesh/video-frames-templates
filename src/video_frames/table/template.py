@@ -146,5 +146,5 @@ class Table:
                             color = mix(c["dim"], back, 0.3) if value is None else c["text"]
                             cell(p, i, ry + rh / 2, _show(value, self.decimals[i]), TEXT, color,
                                  alpha=show)
-                p.rect(x + 2, ry, w - 4, 1.5, mix(c["bg"], c["border"], 0.7))
+                p.rect(x + 2, ry, w - 4, 1.5, mix(c["bg"], c["rule"], 0.7))
             ry += rh

@@ -17,6 +17,8 @@ Each asset draws itself for any time `t`, at 1080p or 4K.
 | [**code**](src/video_frames/code/template.py) | Code that types itself, with line focus and edits | <img src="assets/code/preview.png" width="320" alt="Editor window with a highlighted change"> |
 | [**table**](src/video_frames/table/template.py) | Query results, dataframes, data being cleaned | <img src="assets/table/preview.png" width="320" alt="Table with a corrected cell and a missing value"> |
 | [**chart**](src/video_frames/chart/template.py) | Bars, lines, scatter plots and meters | <img src="assets/chart/preview.png" width="320" alt="Training and validation loss"> |
+| [**nested**](src/video_frames/nested/template.py) | Boxes inside boxes, with a camera that zooms in and out | <img src="assets/nested/preview.png" width="320" alt="Five boxes inside each other, from AI to agents"> |
+| [**chat**](src/video_frames/chat/template.py) | Questions to an AI assistant that type themselves, and answers that stream in; the input strip alone | <img src="assets/chat/preview.png" width="320" alt="Chat with two questions and two answers"> |
 | [**icons**](src/video_frames/shared/icons.py) | 29 icons, for any asset or as transparent PNGs | <img src="assets/icons/preview.png" width="320" alt="All icons with their names"> |
 
 ### Data collection
@@ -120,8 +122,9 @@ encode(Path("video.mp4"), frame, seconds=12)
 `change`, `click` or `move`. A cue is a start time in seconds, a `(start, end)`
 pair, or `None`. The example at the top of each `template.py` shows its cues.
 
-**Options** shared by all: `theme` (`paper`, `mocha`, `tokyonight`), `box`, and
-`scale` (2 for 4K).
+**Options** shared by all: `theme` (`paper`, `slate`, `mocha`, `tokyonight`), `box`, and
+`scale` (2 for 4K). `slate` is a light theme with dark strokes and muted accents; paint
+`SLATE_BACKDROP` from `shared/themes.py` behind it.
 
 **Errors** name the problem and what to change: text that doesn't fit, boxes that
 overlap or run off the frame, lines that cross a box, or a cue for something that

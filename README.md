@@ -35,6 +35,23 @@ and thumbnails. See [Use the cutting mat](#use-the-cutting-mat).
 | [intro and outro](src/video_frames/cuttingmat/bookends.py) | Openings and end screens with the row of episodes | <img src="assets/cuttingmat/intro.png" width="320" alt="Episode title made of paper strips"> |
 | [thumbnail](src/video_frames/cuttingmat/thumbnail.py) | Up to three lines of large words beside a picture | <img src="assets/cuttingmat/thumbnail.png" width="320" alt="What is this? beside a paper house"> |
 
+### The envelope
+
+A complete look for stories: flat colours, one ink outline and hand lettering, like drawings on
+writing paper. One envelope comes back in every chapter, and red always means "this part travels
+for free". See [Use the envelope](#use-the-envelope).
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**envelope**](src/video_frames/envelope/stage.py) | Pages of drawings that slide past, telephones that ring, arrows and words that write themselves | <img src="assets/envelope/preview.png" width="320" alt="A missed call between two people"> |
+| [the diagram](src/video_frames/envelope/stage.py) | A message with an inside that costs money and an outside that is free | <img src="assets/envelope/envelope.png" width="320" alt="Grey envelope in a red frame"> |
+| [people and things](src/video_frames/envelope/pieces.py) | People, telephones, a clock, speech bubbles | <img src="assets/envelope/people.png" width="320" alt="Five people, two milk cans, telephones and a clock"> |
+| [letters and labels](src/video_frames/envelope/pieces.py) | Letters, stamps, piles, rule cards, tags, boxes | <img src="assets/envelope/letters.png" width="320" alt="Letters, a stamp, piles and cards"> |
+| [chapter card](src/video_frames/envelope/bookends.py) | One and a half seconds between chapters | <img src="assets/envelope/chapter.png" width="320" alt="Wire, 1956, above the envelope"> |
+| [title](src/video_frames/envelope/bookends.py) | The series question, then the title of the video | <img src="assets/envelope/title.png" width="320" alt="Title written on an envelope"> |
+| [outro](src/video_frames/envelope/bookends.py) | Slots for YouTube's end screen | <img src="assets/envelope/outro.png" width="320" alt="A video slot and a subscribe slot"> |
+| [thumbnail](src/video_frames/envelope/bookends.py) | Large words beside a drawing | <img src="assets/envelope/thumbnail.png" width="320" alt="Don't pick up, beside a ringing phone"> |
+
 ### Around the video
 
 | Asset | Use it for | Preview |
@@ -215,6 +232,35 @@ keep pieces above y=985 then.
 
 `frames cuttingmat` renders every piece, prop, icon and layout with its name.
 
+## Use the envelope
+
+A scene is a function that puts pieces on a stage, as in the cutting mat. The page is 1600 by
+900 units, whatever the size of the video:
+
+```python
+from functools import partial
+from pathlib import Path
+
+from video_frames.envelope import still
+from video_frames.envelope.pieces import RED, YELLOW, bubble, mobile, person
+from video_frames.shared.video import encode
+
+def scene(S):
+    S.ground()
+    S.put(person(YELLOW, "cap"), 300, 570, at=0.2, scale=1.2, bob=True)
+    S.put(mobile([("missed call", 26, RED)]), 800, 460, at=0.6, scale=1.3, ring=1.2)
+    S.rings(800, 180, at=1.2)
+    S.arrow((420, 430), (640, 430), at=1.2, free=True)
+    S.put(bubble("“I am here.”"), 300, 320, at=2.2)
+
+still(scene, 4).save("frame.png")                              # scale=2 for 4K
+encode(Path("video.mp4"), partial(still, scene), seconds=6)
+```
+
+`with S.shot(start, end) as on:` turns a page: what is inside slides in, and out again. Rules of
+the look: red is only for the part of a message that travels for free, grey for the part that is
+paid for. No shadows and no fades. `frames envelope` renders every piece.
+
 ## Project structure
 
 ```
@@ -224,6 +270,7 @@ src/video_frames/
     demo.py            sample content that `frames` renders
   card/  chart/  code/  diagram/  ...
   cuttingmat/        the paper look, with its own drawing code and fonts
+  envelope/          the ink drawing look; shares the cutting mat's drawing code
   shared/            code used by every asset
     pen.py             shapes, text and icons drawn on a frame
     draw.py            fonts, text wrapping, boxes

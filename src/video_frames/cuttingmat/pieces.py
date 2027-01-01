@@ -628,6 +628,185 @@ def handbook():
     return _bound(("COMPANY", "HAND-", "BOOK"), "", NAVY, "#141d38", 217)
 
 
+# -- props: a message on its way to a machine -----------------------------------
+
+@_prop
+def parcel():
+    """A closed parcel. `parcel_open` is the same one with its flaps up."""
+    def art(c):
+        c.drawRect(skia.Rect(-24, -90, 24, 90), fill("#ecd3a8"))
+        c.drawRect(skia.Rect(52, 28, 118, 68), fill(WHITE))
+        _writing(c, 62, 108, 42, 2, 14)
+    return slip(270, 180, KRAFT, art, 218)
+
+
+@_prop
+def parcel_open():
+    def art(c):
+        c.drawRect(skia.Rect(-135, -90, 135, -66), fill("#8a6238"))
+        c.drawRect(skia.Rect(52, 28, 118, 68), fill(WHITE))
+        _writing(c, 62, 108, 42, 2, 14)
+    flap = [(-135, -88), (-6, -88), (-46, -142), (-178, -138)]
+    return Group((Piece(rough(flap, 1.6, 40, 41), "#c79b66"), 0, 0, 0),
+                 (Piece(rough([(-x, y) for x, y in flap], 1.6, 40, 42), "#c79b66"), 0, 0, 0),
+                 (slip(270, 180, KRAFT, art, 218), 0, 0, 0))
+
+
+def _racks(c, x0, n, y0, y1, w=66, gap=14):
+    """Dark cabinets with rows of small lights."""
+    for i in range(n):
+        x = x0 + i * (w + gap)
+        c.drawRect(skia.Rect(x, y0, x + w, y1), fill(INK))
+        for j in range(int((y1 - y0 - 10) / 20)):
+            y = y0 + 9 + j * 20
+            c.drawRect(skia.Rect(x + 7, y, x + w - 7, y + 12), fill("#3a4a66"))
+            c.drawCircle(x + w - 15, y + 6, 3.5, fill((LEAF, GOLD, LEAF, SKY)[(i * 3 + j) % 4]))
+
+
+@_prop
+def data_centre():
+    """A long building without windows. `data_centre_open` shows the racks inside."""
+    def art(c):
+        for x in range(-240, 260, 40):
+            c.drawLine(x, -90, x, 110, stroke("#aebbc4", 3, .7))
+        c.drawRect(skia.Rect(-34, 26, 34, 110), fill(NAVY))
+        c.drawRect(skia.Rect(-250, -90, 250, -66), fill(NAVY))
+    return Group(*_roof(), (slip(500, 220, "#d5dde2", art, 219), 0, 0, 0))
+
+
+@_prop
+def data_centre_open():
+    def art(c):
+        c.drawRect(skia.Rect(-250, -110, 250, 110), fill("#93a3b3"))
+        c.drawRect(skia.Rect(-250, 92, 250, 110), fill("#66778a"))
+        _racks(c, -232, 6, -70, 92)
+        c.drawRect(skia.Rect(-250, -110, 250, -86), fill(NAVY))
+    return Group(*_roof(), (slip(500, 220, "#d5dde2", art, 220), 0, 0, 0))
+
+
+def _roof():
+    return tuple((slip(84, 40, "#aebbc4", None, 221 + i), x, -124, 0)
+                 for i, x in enumerate((-160, -50, 60)))
+
+
+@_prop
+def rack():
+    def art(c):
+        for j in range(8):
+            y = -166 + j * 42
+            c.drawRect(skia.Rect(-82, y, 82, y + 32), fill("#3a4a66"))
+            for i in range(5):
+                c.drawLine(-68 + i * 14, y + 9, -68 + i * 14, y + 23, stroke("#7f90aa", 5))
+            for i, k in enumerate((LEAF, (GOLD, SKY)[j % 2])):
+                c.drawCircle(44 + i * 20, y + 16, 6, fill(k))
+    return slip(200, 360, INK, art, 224)
+
+
+@_prop
+def chip():
+    """A processor with its pins."""
+    pins = tuple((slip(14, 250, "#c9b26a", None, 225), x, 0, 0) for x in range(-72, 73, 36))
+    more = tuple((slip(250, 14, "#c9b26a", None, 226), 0, y, 0) for y in range(-72, 73, 36))
+
+    def art(c):
+        c.drawRect(skia.Rect(-66, -66, 66, 66), stroke(LEAF, 5, .8))
+        text(c, "GPU", 0, 18, 50, "head", WHITE, "center")
+    return Group(*pins, *more, (slip(204, 204, "#23483d", art, 227), 0, 0, 0))
+
+
+@_prop
+def drawer():
+    """An open drawer with nothing in it."""
+    def cabinet(c):
+        c.drawRect(skia.Rect(-150, -40, 150, 66), fill("#4b2f1d"))
+
+    def front(c):
+        c.drawRect(skia.Rect(-34, -8, 34, 8), fill(GOLD))
+    return Group((slip(360, 210, "#8a5a3a", cabinet, 228), 0, -30, 0),
+                 (slip(330, 92, "#a8734a", front, 229), 0, 92, 0))
+
+
+@_prop
+def birthday_card():
+    def art(c):
+        c.drawRect(skia.Rect(-58, 14, 58, 66), fill(WHITE))
+        c.drawRect(skia.Rect(-58, 14, 58, 30), fill(RED))
+        for x in (-32, 0, 32):
+            c.drawLine(x, 12, x, -12, stroke(NAVY, 8))
+            c.drawOval(skia.Rect(x - 7, -36, x + 7, -14), fill(GOLD))
+        text(c, "For Mum", 0, -62, 34, "head", INK, "center")
+    return slip(210, 250, PINK, art, 230)
+
+
+@_prop
+def key():
+    points = [(-6, -13), (104, -13), (104, 34), (82, 34), (82, 13), (62, 13), (62, 28), (42, 28),
+              (42, 13), (-6, 13)]
+
+    def hole(c):
+        c.drawCircle(-52, 0, 20, fill(MAT))
+    return Group((Piece(rough(points, .8, 40, 43), GOLD), 0, 0, 0),
+                 (Piece(rough([(x - 44, y) for x, y in circle(50)], 1, 60, 44), GOLD, hole), 0, 0, 0))
+
+
+@_prop
+def dice():
+    def dots(places):
+        return lambda c: [c.drawCircle(x * 30, y * 30, 11, fill(INK)) for x, y in places] and None
+    five = [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)]
+    return Group((slip(124, 124, WHITE, dots(five), 231), -58, 10, -9),
+                 (slip(124, 124, SKY, dots([(-1, -1), (0, 0), (1, 1)]), 232), 76, -6, 12))
+
+
+@_prop
+def television():
+    def art(c):
+        c.drawRect(skia.Rect(-112, -66, 112, 58), fill(SKY))
+        c.drawRect(skia.Rect(-112, 22, 112, 58), fill(LEAF))
+        c.drawCircle(60, -28, 20, fill(GOLD))
+    return Group((slip(120, 26, NAVY, None, 233), 0, 100, 0), (slip(20, 40, NAVY, None, 234), 0, 84, 0),
+                 (slip(256, 160, INK, art, 235), 0, 0, 0))
+
+
+@_prop
+def drop():
+    points = [(0, -78), (22, -40), (46, 4), (50, 34), (34, 62), (0, 74), (-34, 62), (-50, 34),
+              (-46, 4), (-22, -40)]
+    return Piece(rough(points, 1, 40, 45), SKY,
+                 lambda c: c.drawLine(-24, 22, -16, 44, stroke(WHITE, 9, .8)))
+
+
+@_prop
+def shoe_shop():
+    """A small shop front with a striped awning."""
+    def art(c):
+        c.drawRect(skia.Rect(-106, -14, 34, 74), fill("#cfe8f4"))
+        c.drawRect(skia.Rect(52, -14, 108, 100), fill(NAVY))
+        shoe = [(-80, 58), (-80, 14), (-58, 14), (-44, 32), (-8, 40), (4, 58)]
+        c.drawPath(poly(shoe), fill(RED))
+    awning = [(-140, 0), (-122, -58), (122, -58), (140, 0)]
+
+    def stripes(c):
+        for i in range(-3, 4, 2):
+            c.drawRect(skia.Rect(i * 40 - 20, -60, i * 40 + 20, 4), fill(WHITE))
+    return Group((slip(250, 210, "#efd9b4", art, 236), 0, 0, 0),
+                 (Piece(rough(awning, 1.2, 40, 46), RED, stripes), 0, -24, 0),
+                 (label("SHOES", 36, NAVY, WHITE), 0, -108, -1))
+
+
+@lru_cache(None)
+def receipt(w, h, title, paper=WHITE):
+    """A slip torn off along its lower edge, for an order or a bill. Lay its rows on top."""
+    n = max(4, round(w / 34))
+    teeth = [(w / 2 - w * i / n, h / 2 - (0 if i % 2 else 16)) for i in range(n + 1)]
+    points = [(-w / 2, -h / 2), (w / 2, -h / 2), *teeth]
+
+    def art(c):
+        text(c, title, 0, -h / 2 + 66, fit(title, "bold", 46, w - 60), "bold", INK, "center")
+        c.drawLine(-w / 2 + 36, -h / 2 + 94, w / 2 - 36, -h / 2 + 94, stroke(INK, 4, dash=(14, 11)))
+    return Piece(rough(points, .8, 60, seed_of(title, w)), paper, art)
+
+
 # -- the mat -------------------------------------------------------------------
 
 @lru_cache(None)

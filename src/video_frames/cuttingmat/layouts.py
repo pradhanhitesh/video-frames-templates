@@ -8,8 +8,8 @@ import random
 import skia
 
 from .engine import fill, fit, lerp, lines, poly, rounded, seg, settle, slide, stroke, text, width
-from .pieces import (GOLD, GREY, INK, NAVY, PINK, RED, SKY, WHITE, card, dot, label,
-                     seed_of, sheet, slip, window)
+from .pieces import (GOLD, GREY, INK, KRAFT, NAVY, PINK, RED, SKY, WHITE, card, dot, headline,
+                     label, seed_of, sheet, slip, window)
 
 
 def typed(c, s, x, y, size, font, ink, p):
@@ -344,5 +344,38 @@ def gate(S, x, y, at, gone=None, raised=None):
     S.put(dot(GOLD, 20), x - 170, y - 30, 0, at, gone)
 
 
-__all__ = ["arcs", "bars", "chat", "code", "curve", "desk", "flow", "gate", "network", "ring",
+def hatch(S, x, y, at, gone=None, opened=None, sign="API", sign_at=None, gold=None):
+    """A counter in a brick wall. opened: when its shutter goes up. sign_at: when the sign is hung.
+
+    The opening is 420 wide and 230 high with its middle at x, y + 40.
+    """
+    if not S.put(slip(760, 560, "#b9674a", _bricks, 62), x, y, 0, at, gone):
+        return
+    S.put(slip(460, 270, INK, None, 63), x, y + 40, 0, at, gone)
+    up = settle(seg(S.t, opened, opened + .5)) if opened is not None else 0
+    with S.on(x, y + 40, 0, gone) as c:
+        c.clipRect(skia.Rect(-210, -115, 210, 115))
+        c.drawRect(skia.Rect(-210, -115, 210, 115), fill("#ffe2a0"))
+        c.translate(0, -205 * up)
+        slip(420, 230, "#9fb0bb", _slats, 64).draw(c, 0, 0)
+    S.put(slip(540, 40, KRAFT, None, 65), x, y + 190, 0, at, gone)
+    if sign:
+        S.put(headline(sign, 84, WHITE), x, y - 190, -2, at if sign_at is None else sign_at, gone,
+              gold=gold)
+
+
+def _bricks(c):
+    for j in range(12):
+        for i in range(-5, 6):
+            left = i * 96 + (48 if j % 2 else 0)
+            c.drawRect(skia.Rect(left, -280 + j * 48, left + 96, -232 + j * 48),
+                       stroke("#e0a68c", 4, .55))
+
+
+def _slats(c):
+    for y in range(-92, 115, 23):
+        c.drawLine(-210, y, 210, y, stroke("#6f808c", 4))
+
+
+__all__ = ["arcs", "bars", "chat", "code", "curve", "desk", "flow", "gate", "hatch", "network", "ring",
            "strip", "table", "typed"]

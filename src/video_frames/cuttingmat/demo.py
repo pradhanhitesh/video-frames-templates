@@ -3,11 +3,11 @@ from functools import partial
 
 from .bookends import Intro, Outro
 from .icons import ICONS
-from .layouts import (arcs, bars, chat, code, curve, desk, flow, gate, network, ring, strip,
-                      table)
+from .layouts import (arcs, bars, chat, code, curve, desk, flow, gate, hatch, network, ring,
+                      strip, table)
 from .pieces import (GOLD, GREY, INK, KRAFT, LEAF, LILAC, NAVY, PINK, PROPS, RED, SKY, WHITE, badge,
-                     card, cat_photo, dot, headline, house, label, pixels, poster, prop, sheet, slip,
-                     tag, tree, vellum)
+                     card, cat_photo, dot, headline, house, label, pixels, poster, prop, receipt, sheet,
+                     slip, tag, tree, vellum)
 from .stage import still
 from .thumbnail import Thumbnail
 
@@ -81,7 +81,29 @@ def _grid(S, names, piece, columns, step, top, scale):
 
 
 def _props(S):
-    _grid(S, sorted(PROPS), prop, 8, 232, 125, .62)
+    _grid(S, sorted(set(PROPS) - set(JOURNEY)), prop, 8, 232, 125, .62)
+
+
+JOURNEY = ("parcel", "parcel_open", "data_centre", "data_centre_open", "rack", "chip", "drawer",
+           "birthday_card", "key", "dice", "television", "drop", "shoe_shop")
+
+
+def _journey(S):
+    """Small things for a message on its way: parcel, building, machine."""
+    for i, name in enumerate(JOURNEY):
+        row = i // 5
+        x, y = 250 + i % 5 * 355 + (178 if row == 2 else 0), 190 + row * 330
+        S.put(prop(name), x, y, 0, scale=.62 if "centre" in name or name == "rack" else .85)
+        S.put(label(name, 30, INK, WHITE, 14), x, y + 150, 0)
+
+
+def _hatch(S):
+    """The counter, shut and open, and a bill."""
+    hatch(S, 420, 540, 0)
+    hatch(S, 1090, 540, 0, opened=1, sign_at=0, gold=2)
+    S.put(receipt(380, 520, "The bill"), 1690, 540, 2)
+    S.put(label("in: 0.2 cents", 38, SKY), 1690, 510, 1)
+    S.put(label("out: 0.2 cents", 38, PINK), 1690, 610, 2.5)
 
 
 def _icons(S):
@@ -157,8 +179,8 @@ def _thumbnail_art(S):
 
 def stills():
     shots = {"preview": (clip, 11.8), "pieces": (_pieces, 9), "icons": (_icons, 9),
-             "props": (_props, 9), "chat": (_chat, 5), "flows": (_flows, 5),
-             "network": (_network, 4.5),
+             "props": (_props, 9), "journey": (_journey, 9), "hatch": (_hatch, 9), "chat": (_chat, 5),
+             "flows": (_flows, 5), "network": (_network, 4.5),
              "attention": (_attention, 9), "tables": (_tables, 9), "desk": (_desk, 9),
              "question": (INTRO, 1.8), "intro": (INTRO, 4.4), "outro": (OUTRO, 6)}
     made = {name: still(scene, t) for name, (scene, t) in shots.items()}

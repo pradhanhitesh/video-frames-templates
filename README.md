@@ -54,6 +54,18 @@ for free". See [Use the envelope](#use-the-envelope).
 | [outro](src/video_frames/envelope/bookends.py) | Slots for YouTube's end screen | <img src="assets/envelope/outro.png" width="320" alt="A video slot and a subscribe slot"> |
 | [thumbnail](src/video_frames/envelope/bookends.py) | Large words beside a drawing | <img src="assets/envelope/thumbnail.png" width="320" alt="Don't pick up, beside a ringing phone"> |
 
+### Shorts
+
+Upright frames, 1080 by 1920, for YouTube Shorts. Code and terminals are flat, systems are 3D
+blocks, and both share one dark page, font and pair of colours, so a series can switch between
+them. See [Use the shorts look](#use-the-shorts-look).
+
+| Asset | Use it for | Preview |
+| --- | --- | --- |
+| [**blocks**](src/video_frames/shorts/blocks.py) | Servers, queues, lists and copies of an app as 3D blocks that appear, stack up, get knocked out and come back | <img src="assets/shorts/preview.png" width="160" alt="Ten blocks with question marks below the words Who gets it?"> <img src="assets/shorts/answer.png" width="160" alt="Two queues uncovered, and the average waits"> |
+| [**editor and terminal**](src/video_frames/shorts/code.py) | Code with marked rows, commands that are typed and answer, and cards that hide a queue | <img src="assets/shorts/coding.png" width="160" alt="Two lines of Python and the flag of India"> <img src="assets/shorts/terminal.png" width="160" alt="A command and its answer in a terminal"> |
+| [stage](src/video_frames/shorts/stage.py) | The hook, notes, numbers that count up, and a bar that gives viewers time to guess | <img src="assets/shorts/servers.png" width="160" alt="A title, cards and two numbers"> <img src="assets/shorts/interview-answer.png" width="160" alt="Two pointers on a list of five blocks"> |
+
 ### Around the video
 
 | Asset | Use it for | Preview |
@@ -108,7 +120,7 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-The cutting mat is drawn with Skia. On Linux it also needs two system libraries:
+The cutting mat, the envelope and the shorts look are drawn with Skia. On Linux it also needs two system libraries:
 `sudo apt install libegl1 libgl1`.
 
 ## Render
@@ -263,6 +275,40 @@ encode(Path("video.mp4"), partial(still, scene), seconds=6)
 the look: red is only for the part of a message that travels for free, grey for the part that is
 paid for. No shadows and no fades. `frames envelope` renders every piece.
 
+## Use the shorts look
+
+A scene is a function that draws on a stage. The page is 1080 by 1920 units, whatever the size of
+the video:
+
+```python
+from functools import partial
+from pathlib import Path
+
+from video_frames.shared.video import encode
+from video_frames.shorts import Blocks, still
+from video_frames.shorts.look import GREEN
+
+def scene(S):
+    S.tag("plain linux")
+    S.title("I killed it.", "*It came back.*", at=[0, 2])
+    with Blocks.fit(S, 3, 1, y=850) as b:
+        b.floor(3, 1)
+        b.block(0, 0, label="app")
+        b.block(1, 0, label="app")
+        b.block(2, 0, label="app", gone=0.6)
+        b.block(2, 0, GREEN, label="app", at=2)
+    S.timer(at=3, seconds=2)
+
+still(scene, 2.5).save("frame.png")                            # scale=2 for 2160x3840
+encode(Path("video.mp4"), partial(still, scene, scale=2), seconds=5)
+```
+
+Words between `*asterisks*` are green, words between `_underscores_` grey. Green is the answer and
+amber the problem. What starts at 0 is there on the first frame, because a hook cannot wait. Keep
+everything inside `LEFT`, `TOP`, `RIGHT` and `BOTTOM` from
+[look.py](src/video_frames/shorts/look.py): YouTube covers the rest with its title and buttons.
+The margins are an estimate, so check them on a phone.
+
 ## Project structure
 
 ```
@@ -273,6 +319,7 @@ src/video_frames/
   card/  chart/  code/  diagram/  ...
   cuttingmat/        the paper look, with its own drawing code and fonts
   envelope/          the ink drawing look; shares the cutting mat's drawing code
+  shorts/            the upright look for Shorts; shares the cutting mat's drawing code
   shared/            code used by every asset
     pen.py             shapes, text and icons drawn on a frame
     draw.py            fonts, text wrapping, boxes
